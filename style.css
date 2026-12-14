@@ -6,30 +6,19 @@
   --link: #3273dc;
   --body-font: "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --display: "Google Sans", "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --serif: "Roboto Slab", Georgia, "Times New Roman", serif;
   --name-size: 1.35rem;
   --pad: 2rem;
   --pad-top: 1.5rem;
-  --prose: 72rem;
+  --prose: 62rem;
   --measure: 54rem;
+  --muted: color-mix(in srgb, var(--text) 55%, transparent);
+  --line: color-mix(in srgb, var(--text) 12%, transparent);
+  --fill: color-mix(in srgb, var(--text) 6%, transparent);
 }
 
 html {
   color-scheme: light;
   scroll-behavior: smooth;
-}
-
-.site-footer {
-  --bg: var(--dark);
-  --text: var(--light);
-}
-
-:root,
-.site-footer {
-  --muted: color-mix(in srgb, var(--text) 55%, transparent);
-  --line: color-mix(in srgb, var(--text) 12%, transparent);
-  --fill: color-mix(in srgb, var(--text) 6%, transparent);
-  --fill-hover: color-mix(in srgb, var(--text) 12%, transparent);
 }
 
 * {
@@ -38,9 +27,6 @@ html {
 
 body {
   margin: 0;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
   background: var(--bg);
   color: var(--text);
   font-family: var(--body-font);
@@ -70,10 +56,8 @@ img {
   z-index: 20;
   background: var(--bg);
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 2rem;
-  padding: var(--pad-top) var(--pad);
+  justify-content: center;
+  padding: .9rem var(--pad);
   border-bottom: 1px solid var(--line);
   margin-bottom: 2rem;
 }
@@ -119,50 +103,6 @@ img {
   font-weight: 700;
 }
 
-.has-sub {
-  position: relative;
-  display: flex;
-  align-items: baseline;
-}
-
-.has-sub > a {
-  position: relative;
-  z-index: 1;
-  background: var(--bg);
-  padding-right: .9rem;
-}
-
-.sub {
-  position: absolute;
-  left: 100%;
-  top: 0;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  gap: .75rem;
-  font-size: .85rem;
-  white-space: nowrap;
-  opacity: 0;
-  transform: translateX(-1.5rem);
-  pointer-events: none;
-  transition: opacity .25s ease, transform .25s ease;
-}
-
-.has-sub:hover .sub,
-.has-sub:focus-within .sub {
-  opacity: 1;
-  transform: translateX(0);
-  pointer-events: auto;
-}
-
-.sub a {
-  color: var(--muted);
-}
-
-.sub a:hover {
-  color: var(--text);
-}
-
 .page {
   width: 100%;
   max-width: var(--prose);
@@ -171,16 +111,49 @@ img {
 }
 
 section[id] {
-  scroll-margin-top: 5.5rem;
+  scroll-margin-top: 4rem;
+}
+
+.about {
+  max-width: var(--measure);
+}
+
+.about p,
+.gallery-note {
+  text-align: justify;
+}
+
+.about-name {
+  margin: 0 0 1rem;
+  font-family: var(--display);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.about .about-contact {
+  text-align: center;
+}
+
+.about-contact a + a::before,
+.entry .links a + a::before {
+  display: inline-block;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.about-contact a + a::before {
+  content: "/";
+  margin: 0 .45em 0 .2em;
+}
+
+.entry .links a + a::before {
+  content: "|";
+  margin-right: .3em;
 }
 
 p {
-  max-width: var(--measure);
   margin: 0 0 1rem;
-}
-
-.small {
-  font-size: .9rem;
 }
 
 .section-title {
@@ -201,13 +174,15 @@ p {
 
 .entry-teaser {
   flex: 0 0 auto;
-  width: 260px;
+  width: 340px;
   aspect-ratio: 16 / 10;
-  object-fit: contain;
 }
 
-img.entry-teaser {
-  cursor: zoom-in;
+.entry-teaser img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 div.entry-teaser {
@@ -234,12 +209,11 @@ div.entry-teaser {
 }
 
 .entry .authors {
-  font-family: var(--serif);
+  font-family: var(--display);
 }
 
 .entry .authors a {
   color: inherit;
-  text-decoration: none;
 }
 
 .entry .authors a:hover {
@@ -257,25 +231,8 @@ div.entry-teaser {
 }
 
 .entry .links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .5rem;
-  margin-top: .6rem;
-}
-
-.entry .links a {
-  padding: .3rem .8rem;
-  border-radius: 999px;
-  background: var(--fill);
-  color: var(--text);
-  font-size: .75rem;
-  font-weight: 600;
-  transition: background .15s;
-}
-
-.entry .links a:hover {
-  background: var(--fill-hover);
-  text-decoration: none;
+  display: block;
+  margin-top: .9rem;
 }
 
 .gallery-header {
@@ -318,7 +275,6 @@ div.entry-teaser {
 }
 
 .gallery-row .tile {
-  flex-shrink: 1;
   flex-basis: 0;
   min-width: 0;
 }
@@ -359,16 +315,9 @@ div.entry-teaser {
 }
 
 .gallery-note {
-  margin-top: 2.5rem;
+  margin: 2.5rem 0 0;
   padding-top: 1.25rem;
   border-top: 1px solid var(--line);
-}
-
-.gallery-note p {
-  max-width: none;
-  margin: 0;
-  font-size: .9rem;
-  color: var(--muted);
 }
 
 .viewer {
@@ -446,11 +395,6 @@ div.entry-teaser {
   user-select: none;
 }
 
-.viewer-stage img.figure {
-  background: var(--light);
-  padding: 1.5rem;
-}
-
 .viewer-stage img.pixelated {
   image-rendering: pixelated;
 }
@@ -490,61 +434,9 @@ div.entry-teaser {
   opacity: 1;
 }
 
-.site-footer {
-  margin-top: auto;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem 2rem;
-  padding: 1.75rem var(--pad);
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--display);
-  font-size: .9rem;
-}
-
-.footer-mail {
-  color: var(--muted);
-}
-
-.footer-mail:hover {
-  color: var(--text);
-}
-
-.social {
-  display: flex;
-  gap: .9rem;
-}
-
-.social a {
-  display: inline-flex;
-  color: var(--muted);
-  transition: color .15s, transform .15s;
-}
-
-.social a:hover {
-  transform: translateY(-2px);
-}
-
-.social svg {
-  display: block;
-  width: 20px;
-  height: 20px;
-  fill: currentColor;
-}
-
-.social .gh:hover { color: var(--text); }
-.social .sc:hover { color: #4285f4; }
-.social .li:hover { color: #0a66c2; }
-
 @media (max-width: 560px) {
   :root {
     --pad: 1.25rem;
-  }
-
-  .site-bar {
-    gap: 1rem;
   }
 
   .site-bar nav,
@@ -557,6 +449,11 @@ div.entry-teaser {
     font-size: 1.25rem;
   }
 
+  .about p,
+  .gallery-note {
+    text-align: left;
+  }
+
   .entry {
     flex-direction: column;
   }
@@ -564,12 +461,6 @@ div.entry-teaser {
   .entry-teaser {
     width: 100%;
     max-width: 300px;
-  }
-}
-
-@media (hover: none), (max-width: 560px) {
-  .sub {
-    display: none;
   }
 }
 

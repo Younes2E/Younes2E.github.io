@@ -41,32 +41,32 @@
     var gallery = document.querySelector(".gallery");
     if (!gallery) return;
 
-    var tiles = [];
+    var items = [];
     var breakAfter = [];
 
     [].slice.call(gallery.children).forEach(function (node) {
       if (node.classList.contains("tile")) {
-        if (!node.hasAttribute("data-title")) {
-          node.setAttribute("data-title", node.querySelector("img").getAttribute("alt") || "");
-        }
-        tiles.push(node);
+        var img = node.querySelector("img");
+        node.setAttribute("data-title", img.alt);
+        items.push({
+          tile: node,
+          ratio: img.getAttribute("width") / img.getAttribute("height") || 16 / 9
+        });
+        viewerItems.push({
+          trigger: node,
+          src: node.getAttribute("href"),
+          preview: img.src,
+          title: img.alt
+        });
       } else if (node.tagName === "BR") {
-        if (tiles.length) breakAfter.push(tiles.length - 1);
+        if (items.length) breakAfter.push(items.length - 1);
         node.remove();
       }
     });
 
-    if (!tiles.length) return;
+    if (!items.length) return;
 
-    function ratioOf(tile) {
-      var img = tile.querySelector("img");
-      var w = parseFloat(img.getAttribute("width"));
-      var h = parseFloat(img.getAttribute("height"));
-      if (w && h) return w / h;
-      if (img.naturalWidth) return img.naturalWidth / img.naturalHeight;
-      return 16 / 9;
-    }
-
+    var averageRatio = items.reduce(function (s, it) { return s + it.ratio; }, 0) / items.length;
     var lastWidth = 0;
 
     function layout(settling) {
@@ -75,27 +75,20 @@
       lastWidth = total;
 
       var styles = getComputedStyle(gallery);
-      var gap = parseFloat(styles.getPropertyValue("--gap")) || 0;
-      var across = parseFloat(styles.getPropertyValue("--across")) || 2.5;
-
-      var averageRatio = tiles.reduce(function (sum, tile) {
-        return sum + ratioOf(tile);
-      }, 0) / tiles.length;
+      var gap = parseFloat(styles.getPropertyValue("--gap"));
+      var across = parseFloat(styles.getPropertyValue("--across"));
 
       var target = (total / across) / averageRatio;
-
       var maxRowHeight = window.innerHeight * 0.8;
-
       var single = total < 700;
 
       var rows = [];
       var row = [];
       var sum = 0;
 
-      tiles.forEach(function (tile, i) {
-        var ratio = ratioOf(tile);
-        row.push({ tile: tile, ratio: ratio });
-        sum += ratio;
+      items.forEach(function (item, i) {
+        row.push(item);
+        sum += item.ratio;
 
         var close = single ||
                     breakAfter.indexOf(i) !== -1 ||
@@ -112,12 +105,12 @@
 
       var fragment = document.createDocumentFragment();
 
-      rows.forEach(function (items) {
-        var ratios = items.reduce(function (s, it) { return s + it.ratio; }, 0);
+      rows.forEach(function (rowItems) {
+        var ratios = rowItems.reduce(function (s, it) { return s + it.ratio; }, 0);
 
         var el = document.createElement("div");
         el.className = "gallery-row";
-        var height = (total - gap * (items.length - 1)) / ratios;
+        var height = (total - gap * (rowItems.length - 1)) / ratios;
         var capped = height > maxRowHeight;
 
         if (capped) {
@@ -127,7 +120,7 @@
 
         el.style.height = height + "px";
 
-        items.forEach(function (it) {
+        rowItems.forEach(function (it) {
           if (capped) {
             it.tile.style.flexGrow = "0";
             it.tile.style.flexBasis = (it.ratio * height) + "px";
@@ -156,31 +149,7 @@
       pending = true;
       requestAnimationFrame(function () { pending = false; layout(); });
     }).observe(gallery);
-
-    tiles.forEach(function (tile) {
-      var img = tile.querySelector("img");
-      if (img.getAttribute("width") && img.getAttribute("height")) return;
-      if (!img.complete) img.addEventListener("load", function () { layout(); });
-    });
-
-    tiles.forEach(function (tile) {
-      viewerItems.push({
-        trigger: tile,
-        src: tile.getAttribute("href"),
-        preview: tile.querySelector("img").src,
-        title: tile.getAttribute("data-title") || ""
-      });
-    });
   })();
-
-  [].slice.call(document.querySelectorAll("img.entry-teaser")).forEach(function (img) {
-    viewerItems.push({
-      trigger: img,
-      src: img.getAttribute("src"),
-      title: img.getAttribute("alt") || "",
-      figure: true
-    });
-  });
 
   if (!viewerItems.length) return;
 
@@ -196,10 +165,7 @@
     '<button class="viewer-next" type="button" aria-label="Next">&#8250;</button>';
   document.body.appendChild(viewer);
 
-  var pageName = document.querySelector(".site-name");
-  if (pageName) {
-    viewer.querySelector(".viewer-name").textContent = pageName.textContent;
-  }
+  viewer.querySelector(".viewer-name").textContent = document.querySelector(".site-name").textContent;
 
   var stage = viewer.querySelector(".viewer-stage");
   var big = stage.querySelector("img");
@@ -209,11 +175,10 @@
   big.draggable = false;
 
   var zoom = { s: 1, x: 0, y: 0 };
+
   function nativeScale() {
     if (!big.naturalWidth) return 1;
-    var cs = getComputedStyle(big);
-    var shown = big.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    return big.naturalWidth / (shown * (window.devicePixelRatio || 1));
+    return big.naturalWidth / (big.clientWidth * (window.devicePixelRatio || 1));
   }
 
   function maxZoom() {
@@ -333,11 +298,9 @@
     var shownIndex = index;
     resetZoom();
     big.classList.remove("ready");
-    big.src = item.preview || item.src;
+    big.src = item.preview;
     big.alt = item.title;
-    big.classList.toggle("figure", !!item.figure);
 
-    if (!item.preview) return;
     var full = new Image();
     full.onload = function () {
       if (index !== shownIndex) return;
